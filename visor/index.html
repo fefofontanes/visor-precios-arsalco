@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Historial de precios y cotizaciones de materiales y equipos para licitaciones de Arsalco.">
+  <title>Visor de precios | Arsalco</title>
+  <link rel="stylesheet" href="./estilos.css">
+  <script type="module" src="./visor.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><img src="/arsalco-logo.jpg" alt="Arsalco" width="132" height="65"></div>
+      <nav aria-label="Proyecto">
+        <a class="current" href="./">Visor de precios</a>
+        <a id="ficha-link" href="/">Ficha del proyecto</a>
+      </nav>
+      <span id="mode" class="mode">Cargando datos</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Visor de precios</h1>
+        <p>Materiales y equipos para licitaciones</p>
+      </div>
+      <div class="actions">
+        <button id="sync" class="secondary" type="button" hidden>Actualizar Dropbox</button>
+        <button id="open-document" class="secondary" type="button">Importar documento</button>
+        <button id="open-price" class="primary" type="button"><span aria-hidden="true">+</span> Agregar precio</button>
+      </div>
+    </div>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <noscript><p class="notice">Activa JavaScript para usar la búsqueda y el catálogo.</p></noscript>
+    <div class="workspace">
+      <aside class="filters card" aria-labelledby="filters-title">
+        <div class="section-head">
+          <h2 id="filters-title">Filtros</h2>
+          <button id="reset" class="text-button" type="button">Limpiar</button>
+        </div>
+        <label>Buscar material o equipo
+          <input id="query" type="search" placeholder="Ej. codo HDPE, cemento" autocomplete="off">
+        </label>
+        <label>Tipo de ítem<select id="kind"><option value="">Todos</option></select></label>
+        <label>Categoría<select id="category"><option value="">Todas</option></select></label>
+        <label>Proveedor<input id="supplier" type="search" list="suppliers" placeholder="Todos" autocomplete="off"></label>
+        <datalist id="suppliers"></datalist>
+        <label>Tipo de registro<select id="document"><option value="">Todos</option></select></label>
+        <label>Moneda<select id="currency"><option value="">Todas</option></select></label>
+        <div class="dates">
+          <label>Desde<input id="from" type="date"></label>
+          <label>Hasta<input id="to" type="date"></label>
+        </div>
+        <button id="review" class="text-button review" type="button" hidden></button>
+      </aside>
+      <div class="results">
+        <div class="stats" aria-label="Resumen de resultados">
+          <div class="stat card"><span>Registros</span><strong id="record-count">0</strong></div>
+          <div class="stat card"><span>Ítems distintos</span><strong id="item-count">0</strong></div>
+          <div class="stat card"><span>Proveedores</span><strong id="supplier-count">0</strong></div>
+        </div>
+        <section class="card trend" aria-labelledby="trend-heading">
+          <div class="section-head trend-head">
+            <div>
+              <h2 id="trend-heading">Evolución del precio</h2>
+              <p id="trend-caption">Selecciona un registro para comparar precios equivalentes.</p>
+            </div>
+            <div id="trend-change" class="change" hidden></div>
+          </div>
+          <div id="chart" class="chart" role="img" aria-label="Todavía no hay una serie seleccionada"></div>
+        </section>
+        <section class="card table-card" aria-labelledby="table-title">
+          <div class="section-head table-head">
+            <h2 id="table-title">Registros de precios</h2>
+            <button id="export" class="secondary compact" type="button">Exportar CSV</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Fecha</th><th scope="col">Ítem y categoría</th><th scope="col">Proveedor</th><th scope="col">Precio unitario</th><th scope="col">Registro</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+              <tbody id="table"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="page-count" aria-live="polite"></span>
+            <div>
+              <button id="previous" class="secondary compact" type="button">Anterior</button>
+              <button id="next" class="secondary compact" type="button">Siguiente</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="price-form">
+      <div class="dialog-head">
+        <h2 id="editor-title">Agregar precio</h2>
+        <button class="dismiss" type="button" data-close="editor" aria-label="Cerrar">×</button>
+      </div>
+      <div id="import-panel" class="import-panel" hidden>
+        <label>Documento PDF, foto o correo EML
+          <input id="file" type="file" accept="application/pdf,image/*,.pdf,.eml">
+        </label>
+        <p id="import-status" role="status">Revisa los campos antes de guardar.</p>
+        <div id="batch" hidden>
+          <p id="batch-label"></p>
+          <button id="save-batch" class="secondary compact" type="button">Confirmar líneas de la orden</button>
+        </div>
+        <details id="raw-panel" hidden><summary>Texto leído</summary><pre id="raw-text"></pre></details>
+      </div>
+      <div class="form-grid">
+        <label class="wide">Material o equipo<input name="item" required maxlength="250"></label>
+        <label>Proveedor<input name="supplier" required maxlength="175"></label>
+        <label>Fecha<input name="date" type="date" required></label>
+        <label>Precio unitario<input name="price" type="number" min="0.000001" step="any" required></label>
+        <label>Unidad<input name="unit" required placeholder="Ej. un, m, kg, día" maxlength="30"></label>
+        <label>Moneda<select name="currency"><option>CLP</option><option>UF</option><option>USD</option><option>EUR</option><option>UTM</option></select></label>
+        <label>Tratamiento de IVA<select name="tax"><option>Neto</option><option>Con IVA</option><option>Sin informar</option></select></label>
+        <label>Tipo de registro<select name="document"><option>Precio manual</option><option>Cotización</option><option>Orden de compra</option></select></label>
+        <label>Tipo de ítem<select name="kind"><option>Material</option><option>Equipo</option><option>Otro</option><option>Por clasificar</option></select></label>
+        <label>Categoría<input name="category" list="categories" required maxlength="80"></label>
+        <datalist id="categories"></datalist>
+        <label>Referencia<input name="reference" maxlength="100" placeholder="Folio, cotización u otro respaldo"></label>
+        <label>Vigencia de la cotización<input name="expires" type="date"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close="editor">Cancelar</button><button id="save-price" class="primary">Guardar precio</button></div>
+    </form>
+  </dialog>
+  <dialog id="details" aria-labelledby="details-title">
+    <div class="dialog-head"><h2 id="details-title">Detalle del precio</h2><button class="dismiss" type="button" data-close="details" aria-label="Cerrar">×</button></div>
+    <dl id="detail-data"></dl>
+    <div class="dialog-actions">
+      <a id="source-link" class="secondary button" target="_blank" rel="noopener" hidden>Abrir orden PDF</a>
+      <button id="edit-price" class="primary" type="button">Editar registro</button>
+    </div>
+  </dialog>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="dialog-head"><h2 id="review-title">Órdenes pendientes de revisión</h2><button class="dismiss" type="button" data-close="review-dialog" aria-label="Cerrar">×</button></div>
+    <ul id="review-list"></ul>
+  </dialog>
+</body>
+</html>
