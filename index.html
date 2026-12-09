@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ficha del visor de precios | Arsalco</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #102751;
+      background: #eef3f8;
+    }
+    body { margin: 0; }
+    main {
+      box-sizing: border-box;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 4vw, 3rem);
+    }
+    header { margin-bottom: 1.5rem; }
+    p { margin: 0; color: #435970; }
+    h1 {
+      max-width: 24ch;
+      margin: 0.4rem 0 1.2rem;
+      font-size: clamp(1.9rem, 4.4vw, 3rem);
+      line-height: 1.1;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    a {
+      padding: 0.65rem 1rem;
+      border: 1px solid #152e58;
+      border-radius: 0.45rem;
+      color: inherit;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a:first-child { color: white; background: #152e58; }
+    a:focus-visible { outline: 3px solid #a84114; outline-offset: 3px; }
+    iframe {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: 74vh;
+      min-height: 32rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.55rem;
+      background: white;
+    }
+    @media (max-width: 42rem) {
+      iframe { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>Ficha de proyecto · Arsalco Construcción e Ingeniería SpA</p>
+      <h1>Visor de precios de materiales y equipos</h1>
+      <div class="actions">
+        <a href="Ficha%20de%20proyecto%20-%20Visor%20de%20precios%20Arsalco.pdf">Abrir PDF</a>
+        <a href="Ficha%20de%20proyecto%20-%20Visor%20de%20precios%20Arsalco.pdf" download>Descargar PDF</a>
+      </div>
+    </header>
+    <iframe title="Vista previa de la ficha del proyecto" src="Ficha%20de%20proyecto%20-%20Visor%20de%20precios%20Arsalco.pdf"></iframe>
+  </main>
+</body>
+</html>
