@@ -40,7 +40,7 @@
           <button id="reset" class="text-button" type="button">Limpiar</button>
         </div>
         <label>Buscar material o equipo
-          <input id="query" type="search" placeholder="Ej. codo HDPE, cemento" autocomplete="off">
+          <input id="query" type="search" placeholder="Nombre o código del ítem" autocomplete="off">
         </label>
         <label>Tipo de ítem<select id="kind"><option value="">Todos</option></select></label>
         <label>Categoría<select id="category"><option value="">Todas</option></select></label>
@@ -119,6 +119,7 @@
         <label>Tratamiento de IVA<select name="tax"><option>Neto</option><option>Con IVA</option><option>Sin informar</option></select></label>
         <label>Tipo de registro<select name="document"><option>Precio manual</option><option>Cotización</option><option>Orden de compra</option></select></label>
         <label>Tipo de ítem<select name="kind"><option>Material</option><option>Equipo</option><option>Otro</option><option>Por clasificar</option></select></label>
+        <label>Código del ítem<input name="code" maxlength="75"></label>
         <label>Categoría<input name="category" list="categories" required maxlength="80"></label>
         <datalist id="categories"></datalist>
         <label>Referencia<input name="reference" maxlength="100" placeholder="Folio, cotización u otro respaldo"></label>

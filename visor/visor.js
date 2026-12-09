@@ -106,7 +106,7 @@ function render() {
   const filter = Object.fromEntries(filters.map((key) => [key, $(key).value]));
   const words = text(filter.query).split(" ").filter(Boolean);
   visible = records().filter((row) => {
-    const haystack = text([row.item, row.reference, row.category].join(" "));
+    const haystack = text([row.item, row.code, row.reference, row.category].join(" "));
     return words.every((word) => haystack.includes(word)) &&
       (!filter.kind || row.kind === filter.kind) &&
       (!filter.category || row.category === filter.category) &&
@@ -132,7 +132,8 @@ function render() {
   $("table").innerHTML = visible.slice(offset, offset + pageSize).map((row) =>
     '<tr class="' + (seriesKey(row) === selected ? "selected" : "") + '">' +
     '<td class="nowrap">' + safe(dateLabel(row.date)) + '</td>' +
-    '<td><button type="button" class="item-button" data-trend="' + safe(row.id) + '">' + safe(row.item) + '</button><small>' + safe(row.category) + '</small></td>' +
+    '<td><button type="button" class="item-button" data-trend="' + safe(row.id) + '">' + safe(row.item) + '</button><small>' +
+      safe([row.code, row.category].filter(Boolean).join(" · ")) + '</small></td>' +
     '<td>' + safe(row.supplier) + '</td>' +
     '<td class="nowrap"><strong>' + safe(price(row.price, row.currency)) + '</strong><small>' +
       safe([row.unit || "Unidad sin dato", row.tax, row.currency === "CLP" ? "CLP" : ""].filter(Boolean).join(" · ")) + '</small></td>' +
@@ -231,7 +232,7 @@ function openEditor(row, forImport = false) {
 
 function viewDetails(row) {
   const data = [
-    ["Ítem", row.item], ["Fecha", dateLabel(row.date)], ["Proveedor", row.supplier],
+    ["Ítem", row.item], ["Código", row.code], ["Fecha", dateLabel(row.date)], ["Proveedor", row.supplier],
     ["Precio", price(row.price, row.currency)], ["Unidad", row.unit || "Sin dato"],
     ["Cantidad", row.quantity], ["IVA", row.tax], ["Tipo", row.kind], ["Categoría", row.category],
     ["Registro", row.document], ["Folio", row.reference], ["Vigencia", row.expires && dateLabel(row.expires)],
@@ -436,8 +437,8 @@ $("export").addEventListener("click", () => {
     const safeCell = /^[=\-+@\t\r]/.test(string) ? "'" + string : string;
     return '"' + safeCell.replaceAll('"', '""') + '"';
   };
-  const columns = ["date", "item", "kind", "category", "supplier", "unit", "price", "currency", "tax", "document", "reference", "source"];
-  const headers = ["Fecha", "Ítem", "Tipo", "Categoría", "Proveedor", "Unidad", "Precio unitario", "Moneda", "IVA", "Registro", "Referencia", "Origen"];
+  const columns = ["date", "item", "code", "kind", "category", "supplier", "unit", "price", "currency", "tax", "document", "reference", "source"];
+  const headers = ["Fecha", "Ítem", "Código", "Tipo", "Categoría", "Proveedor", "Unidad", "Precio unitario", "Moneda", "IVA", "Registro", "Referencia", "Origen"];
   const body = visible.map((row) => columns.map((key) => quote(key === "price" ? String(row.price).replace(".", ",") : row[key])).join(";"));
   const data = new Blob(["\ufeff" + [headers.map(quote).join(";"), ...body].join("\r\n")], {type: "text/csv;charset=utf-8"});
   const link = document.createElement("a");
