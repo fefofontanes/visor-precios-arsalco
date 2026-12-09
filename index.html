@@ -18,7 +18,20 @@
       margin: 0 auto;
       padding: clamp(1.25rem, 4vw, 3rem);
     }
-    header { margin-bottom: 1.5rem; }
+    header {
+      position: relative;
+      margin-bottom: 1.5rem;
+      padding-right: 13rem;
+    }
+    .brand-logo {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: clamp(8rem, 20vw, 11rem);
+      height: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.45rem;
+    }
     p { margin: 0; color: #435970; }
     h1 {
       max-width: 24ch;
@@ -48,6 +61,8 @@
       background: white;
     }
     @media (max-width: 42rem) {
+      header { padding-right: 0; }
+      .brand-logo { position: static; margin-bottom: 0.8rem; }
       iframe { display: none; }
     }
   </style>
@@ -55,6 +70,7 @@
 <body>
   <main>
     <header>
+      <img class="brand-logo" src="arsalco-logo.jpg" alt="Logo de Arsalco" width="1896" height="937">
       <p>Ficha de proyecto · Arsalco Construcción e Ingeniería SpA</p>
       <h1>Visor de precios de materiales y equipos</h1>
       <div class="actions">
